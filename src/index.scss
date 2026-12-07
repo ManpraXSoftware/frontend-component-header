@@ -12924,7 +12924,7 @@ body .uwy .ulsti{
 
 .site-notice {
     color: #000;
-    background-color: #fff8c5;
+    background-color: #FFEE88;
     border-bottom: 1px solid #8a6d00;
     padding: 10px 16px;
     margin: 0;
@@ -12935,4 +12935,9 @@ body .uwy .ulsti{
 .site-notice:focus-visible {
     outline: 3px solid #000;
     outline-offset: -3px;
+}
+
+.site-notice span strong::before,
+.site-notice span strong::after {
+    content: " ";
 }
