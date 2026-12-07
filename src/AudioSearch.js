@@ -40,7 +40,12 @@ class AudioSearch extends Component {
     this.abortControllerRef.current = null;
   }
 
-  
+  // a4i can switch language without a page reload, so read it at use time
+  getCurrentLang = () => {
+    const isA4i = [].concat(getConfig().MX_TRANSLATION_PROVIDER)[0] === 'a4i';
+    return (isA4i && localStorage.getItem('translationSdk.lang')) || this.props.currentLang || 'en-US';
+  };
+
 
   componentDidUpdate(prevProps, prevState) {
     
@@ -120,12 +125,11 @@ class AudioSearch extends Component {
 
       const formData = new FormData();
       formData.append('audio', audioBlob, `recording.${mimeType.split('/')[1]}`);
-      formData.append('language', this.props.currentLang || 'en-US');
+      formData.append('language', this.getCurrentLang());
 
       console.log('Initiating transcription API call', { url: `${getConfig().LMS_BASE_URL}/explore-courses/api/transcribe-audio/`, mimeType, size: audioBlob.size, timestamp: new Date().toISOString() });
       try {
         const response = await fetch(`${getConfig().LMS_BASE_URL}/explore-courses/api/transcribe-audio/`, {
-        // const response = await fetch(`${getConfig().LMS_BASE_URL}/explore-courses/api/mx-transcribe-audio/`, {
           method: 'POST',
           body: formData,
           signal: this.abortControllerRef.current.signal,
@@ -176,13 +180,8 @@ class AudioSearch extends Component {
               console.log('State updated with empty transcription', { finalText: this.state.finalText, canSearch: this.state.canSearch, timestamp: new Date().toISOString() });
               const voiceText = document.getElementById('voiceText');
               if (voiceText) {
-                // voiceText.setAttribute('aria-live', 'assertive');
                 voiceText.focus();
-                // setTimeout(() => {
-                //   if (voiceText) {
-                //     voiceText.setAttribute('aria-live', 'polite');
-                //   }
-                // }, 2000);
+             
               }
             });
           }
@@ -205,13 +204,6 @@ class AudioSearch extends Component {
             if (voiceText) {
                 voiceText.focus();
 
-              // voiceText.setAttribute('aria-live', 'assertive');
-              // voiceText.focus();
-              // setTimeout(() => {
-              //   if (voiceText) {
-              //     voiceText.setAttribute('aria-live', 'polite');
-              //     }
-              //   }, 2000);
               }
             });
           }
@@ -237,13 +229,8 @@ class AudioSearch extends Component {
             console.log('State updated with fetch error', { finalText: this.state.finalText, canSearch: this.state.canSearch, timestamp: new Date().toISOString() });
             const voiceText = document.getElementById('voiceText');
             if (voiceText) {
-              // voiceText.setAttribute('aria-live', 'assertive');
               voiceText.focus();
-              // setTimeout(() => {
-              //   if (voiceText) {
-              //     voiceText.setAttribute('aria-live', 'polite');
-              //   }
-              // }, 2000);
+           
             }
           });
         }
@@ -266,13 +253,7 @@ class AudioSearch extends Component {
           console.log('State updated with processing error', { finalText: this.state.finalText, canSearch: this.state.canSearch, timestamp: new Date().toISOString() });
           const voiceText = document.getElementById('voiceText');
           if (voiceText) {
-            // voiceText.setAttribute('aria-live', 'assertive');
             voiceText.focus();
-            // setTimeout(() => {
-            //   if (voiceText) {
-            //     voiceText.setAttribute('aria-live', 'polite');
-            //   }
-            // }, 2000);
           }
         });
       }
@@ -311,14 +292,9 @@ class AudioSearch extends Component {
         this.setState({ debugMessage: 'Audio search or cleanup in progress, ignoring', canRespeak: true });
         return;
       }
-      // this.setState({ announcement: 'MX Voice search dialog open' });
-
       console.log('handleAudioSearch started', { currentLang: this.props.currentLang, browser: navigator.userAgent, timestamp: new Date().toISOString() });
 
-    
-
       this.setState({
-        // announcement: 'Voice search dialog open',
         announcement: '',
         showModal: true,
         isListening: false,
@@ -340,19 +316,6 @@ class AudioSearch extends Component {
           }
         });
 
-
-        // NEW: Delay before focusing voiceText and announcing instruction
-            // setTimeout(() => {
-            //   const voiceText = document.getElementById('voiceText');
-            //   console.log('Delayed focus to voiceText', voiceText);
-            //   if (voiceText) {
-            //     voiceText.focus();
-           
-            //     setTimeout(() => {
-            //       this.setState({ announcement: '' });
-            //     }, 3000);
-            //   }
-            // }, 2000);  //  (2 seconds here)
 
     };
 
@@ -440,7 +403,7 @@ class AudioSearch extends Component {
           });
         } else {
           this.speechRecognition.current = new SpeechRecognition();
-          this.speechRecognition.current.lang = this.props.currentLang || 'en-US';
+          this.speechRecognition.current.lang = this.getCurrentLang();
           this.speechRecognition.current.interimResults = true;
           this.speechRecognition.current.continuous = true;
           this.speechRecognition.current.maxAlternatives = 1;
@@ -615,56 +578,6 @@ class AudioSearch extends Component {
             console.log('State updated with recording start', { isListening: this.state.isListening, modalMessage: this.state.modalMessage, timestamp: new Date().toISOString() });
             this.sessionIdRef.current = Date.now().toString();
             this.abortControllerRef.current = new AbortController();
-            console.log('New session started', { sessionId: this.sessionIdRef.current });
-            
-            // NEW: Play beep sound after state update (confirms "Listening for speech...")
-        //  if (this.state.isListening) {
-        //       this.playBeepSound();
-        //     }
-            
-
-              // const voiceText = document.getElementById('voiceText');
-              // if (voiceText) {
-              //   voiceText.focus();
-           
-              // }
-
-          // setTimeout(() => {
-          //     if (this.state.isListening) {
-          //       this.playBeepSound();
-          //     }
-          //   }, 3000);
-
-            
-
-          //   const stopButton = document.getElementById('stopButton');
-          //     if (stopButton) {
-          //       stopButton.focus();
-           
-          //     }
-
-
-        //   setTimeout(() => {
-        //   if (this.state.isListening) {
-        //     this.playBeepSound();
-        //     const stopButton = document.getElementById('stopButton');
-        //     if (stopButton) {
-        //       // // NEW: Temporarily clear aria-label to suppress announcement on focus
-        //       // const originalLabel = stopButton.getAttribute('aria-label');
-        //       // stopButton.setAttribute('aria-label', '');  // Empty = silent focus
-        //       stopButton.focus();
-              
-        //       // Restore after a brief delay (NVDA announces instantly, so 100ms is enough)
-        //       // setTimeout(() => {
-        //       //   if (stopButton && originalLabel) {
-        //       //     stopButton.setAttribute('aria-label', originalLabel);
-        //       //   }
-        //       // }, 100);
-        //     }
-        //   }
-        // }, 3000);
-
-        
 
         setTimeout(() => {
         if (this.state.isListening) {
@@ -729,11 +642,6 @@ class AudioSearch extends Component {
     };
 
     handleStopRecording = (closeModal = false) => {
-      // if (this.isStoppingRef.current) {
-      //   console.log('Stop recording ignored: already stopping', { timestamp: new Date().toISOString() });
-      //   this.setState({ debugMessage: 'Stop recording ignored: already stopping' });
-      //   return;
-      // }
 
       this.isStoppingRef.current = true;
       console.log('Stop recording initiated', { showModal: this.state.showModal, isListening: this.state.isListening, interimText: this.state.interimText, transcriptBuffer: this.state.transcriptBuffer, recordingStartTime: this.state.recordingStartTime, timestamp: new Date().toISOString() });
@@ -781,11 +689,6 @@ class AudioSearch extends Component {
             if (voiceText) {
               voiceText.setAttribute('aria-live', 'assertive');
               voiceText.focus();
-              // setTimeout(() => {
-              //   if (voiceText) {
-              //     voiceText.setAttribute('aria-live', 'polite');
-              //   }
-              // }, 2000);
             }
           });
           this.cleanupAfterStop();
@@ -808,18 +711,13 @@ class AudioSearch extends Component {
           if (voiceText) {
             voiceText.setAttribute('aria-live', 'assertive');
             voiceText.focus();
-            // setTimeout(() => {
-            //   if (voiceText) {
-            //     voiceText.setAttribute('aria-live', 'polite');
-            //   }
-            // }, 2000);
+         
           }
         });
         this.cleanupAfterStop();
         return;
       }
 
-     
 
 
       if (closeModal) {
