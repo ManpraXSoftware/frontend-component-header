@@ -899,6 +899,11 @@ handleFocusOut = (e) => {
         </div>
 
       </header>
+      {getConfig().SITE_NOTICE_MESSAGE && (
+        <p className="site-notice" tabIndex={0}>
+          <strong>Notice:</strong> <span dangerouslySetInnerHTML={{ __html: getConfig().SITE_NOTICE_MESSAGE }} />
+        </p>
+      )}
     </>
     );
   }
