@@ -12921,3 +12921,18 @@ body .uwy .ulsti{
     border-color: #d9d9d9;
     color: #a0a0a0;
 }
+
+.site-notice {
+    color: #000;
+    background-color: #fff8c5;
+    border-bottom: 1px solid #8a6d00;
+    padding: 10px 16px;
+    margin: 0;
+    font-size: 15px;
+    text-align: center;
+}
+
+.site-notice:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: -3px;
+}
