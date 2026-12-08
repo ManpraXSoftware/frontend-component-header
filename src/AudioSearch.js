@@ -403,7 +403,9 @@ class AudioSearch extends Component {
           });
         } else {
           this.speechRecognition.current = new SpeechRecognition();
-          this.speechRecognition.current.lang = this.getCurrentLang();
+          // Edge rejects bare codes like 'en' with a 'network' error; use a full locale
+          const lang = this.getCurrentLang();
+          this.speechRecognition.current.lang = /^[a-z]{2,3}$/i.test(lang) ? `${lang}-IN` : lang;
           this.speechRecognition.current.interimResults = true;
           this.speechRecognition.current.continuous = true;
           this.speechRecognition.current.maxAlternatives = 1;
