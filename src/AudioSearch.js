@@ -415,6 +415,7 @@ class AudioSearch extends Component {
             let final = '';
             for (let i = event.resultIndex; i < event.results.length; i++) {
               const transcript = event.results[i][0].transcript.trim();
+              if (!transcript) continue; // Edge sends empty final results on silence
               if (event.results[i].isFinal) {
                 final += transcript + ' ';
               } else {
